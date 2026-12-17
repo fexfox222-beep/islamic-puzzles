@@ -25,12 +25,14 @@ fun HomeScreen(open: (Screen) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
         Lantern(Modifier.size(170.dp))
-        Text("رحلة النور", Modifier.graphicsScale(pulse), color = Purple, fontSize = 48.sp, fontWeight = FontWeight.Black)
+        Text("فانوس نونو", Modifier.graphicsScale(pulse), color = Purple, fontSize = 48.sp, fontWeight = FontWeight.Black)
         Text("العب واتعلّم مع نونو", color = Ink, fontSize = 18.sp)
         Spacer(Modifier.height(12.dp))
         GameButton("🏆  من سيربح المليون", Modifier.fillMaxWidth(), Purple) { open(Screen.Quiz) }
         GameButton("🖼️  خمّن الصورة", Modifier.fillMaxWidth(), Pink) { open(Screen.Riddles) }
         GameButton("🧩  الكلمات المتقاطعة", Modifier.fillMaxWidth(), Orange) { open(Screen.Crossword) }
+        GameButton("🔤  رتّب الآية", Modifier.fillMaxWidth(), Good) { open(Screen.Order) }
+        GameButton("🃏  لعبة الذاكرة", Modifier.fillMaxWidth(), Blue) { open(Screen.Memory) }
         Spacer(Modifier.height(24.dp))
         Text("تطوير: أحمد الشعراوي", color = Ink, fontSize = 15.sp)
         GameButton("نص القرآن: مشروع تنزيل tanzil.net", color = Paper) { uri.openUri("https://tanzil.net") }

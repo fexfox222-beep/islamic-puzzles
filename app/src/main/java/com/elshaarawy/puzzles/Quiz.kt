@@ -1,6 +1,8 @@
 package com.elshaarawy.puzzles
 
 import android.content.Context
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.animation.*
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -17,20 +19,31 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val prizes = listOf("100", "200", "300", "500", "1,000", "2,000", "4,000", "8,000", "16,000",
-    "32,000", "64,000", "125,000", "250,000", "500,000", "1,000,000")
-
 @Composable
 fun QuizScreen(context: Context, quran: Quran, onBack: () -> Unit) {
     val bank = remember { Bank(context, quran) }
     var round by remember { mutableIntStateOf(0) }
-    val questions = remember(round) { bank.newGame() }
+    val game by produceState<Pair<Int, Game>?>(null, round) {
+        value = withContext(Dispatchers.Default) { round to bank.newGame() }
+    }
+    val ready = game?.takeIf { it.first == round }?.second
+    if (ready == null) {
+        Column(Modifier.fillMaxSize(), Arrangement.Center, Alignment.CenterHorizontally) {
+            Lantern(Modifier.size(150.dp))
+            Text("نونو بيجهّز الأسئلة...", color = Ink, fontSize = 20.sp, fontWeight = FontWeight.Black)
+        }
+        return
+    }
+    val questions = remember(ready) { ready.questions.toMutableStateList() }
     var index by remember(round) { mutableIntStateOf(0) }
-    var chosen by remember(round, index) { mutableStateOf<String?>(null) }
-    var fiftyUsed by remember(round) { mutableStateOf(false) }
-    var hidden by remember(round, index) { mutableStateOf(emptySet<String>()) }
+    var swaps by remember(round) { mutableIntStateOf(0) }
+    var chosen by remember(round, index, swaps) { mutableStateOf<String?>(null) }
+    var fifty by remember(round) { mutableIntStateOf(5) }
+    var skips by remember(round) { mutableIntStateOf(3) }
+    var hidden by remember(round, index, swaps) { mutableStateOf(emptySet<String>()) }
     val q = questions[index]
-    val options = remember(round, index) { q.options.shuffled() }
+    val level = index / 20 + 1
+    val options = remember(q) { q.options.shuffled() }
     val right = chosen == q.options[0]
     val last = index == questions.lastIndex
     val progress by animateFloatAsState((index + if (right) 1f else 0f) / questions.size, tween(600), label = "p")
@@ -42,13 +55,14 @@ fun QuizScreen(context: Context, quran: Quran, onBack: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             TopBar("السؤال ${index + 1} من ${questions.size}", onBack)
+            Text("المستوى $level من 5  " + "⭐".repeat(level), color = Ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
             LinearProgressIndicator(progress = { progress }, Modifier.fillMaxWidth().height(14.dp), color = Good, trackColor = Paper)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Lantern(Modifier.size(70.dp))
-                Text("رصيدك: ${prizes.getOrElse(index + (if (right) 1 else 0) - 1) { "0" }} ⭐",
+                Text("رصيدك: ${"%,d".format((index + if (right) 1 else 0) * 10000)} ⭐",
                     color = Ink, fontSize = 20.sp, fontWeight = FontWeight.Black)
             }
-            AnimatedContent(q, transitionSpec = {
+            AnimatedContent(q, contentKey = { it }, transitionSpec = {
                 (slideInHorizontally { -it } + fadeIn()) togetherWith (slideOutHorizontally { it } + fadeOut())
             }, label = "q") { shown ->
                 Card(Modifier.fillMaxWidth()) {
@@ -69,9 +83,17 @@ fun QuizScreen(context: Context, quran: Quran, onBack: () -> Unit) {
                 }
             }
             if (chosen == null) {
-                GameButton("✂️ احذف إجابتين", color = Sun, enabled = !fiftyUsed) {
-                    fiftyUsed = true
-                    hidden = q.options.drop(1).shuffled().take(2).toSet()
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    GameButton("✂️ احذف ($fifty)", Modifier.weight(1f), Sun, enabled = fifty > 0 && hidden.isEmpty()) {
+                        fifty--
+                        hidden = q.options.drop(1).shuffled().take(2).toSet()
+                    }
+                    GameButton("🔄 غيّر ($skips)", Modifier.weight(1f), Sun, enabled = skips > 0) {
+                        val spare = ready.spare.getValue(level)
+                        questions[index] = spare[swaps % spare.size]
+                        skips--
+                        swaps++
+                    }
                 }
             } else {
                 Text(if (!right) "حاول تاني يا بطل! 💪" else if (last) "مبروك، أكملت المليون!" else "أحسنت يا بطل! 🎉",
@@ -87,6 +109,6 @@ fun QuizScreen(context: Context, quran: Quran, onBack: () -> Unit) {
                 }
             }
         }
-        if (right && last) Confetti()
+        if (right && (last || (index + 1) % 10 == 0)) key(index) { Confetti() }
     }
 }

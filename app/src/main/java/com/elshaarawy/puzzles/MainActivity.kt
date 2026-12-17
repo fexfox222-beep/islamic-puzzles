@@ -15,7 +15,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 
-enum class Screen { Home, Quiz, Riddles, Crossword }
+enum class Screen { Home, Quiz, Riddles, Crossword, Order, Memory }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -52,6 +52,8 @@ fun App() {
                 Screen.Quiz -> QuizScreen(context, quran, home)
                 Screen.Riddles -> RiddleScreen(context, home)
                 Screen.Crossword -> CrosswordScreen(context, home)
+                Screen.Order -> OrderScreen(context, quran, home)
+                Screen.Memory -> MemoryScreen(context, home)
             }
         }
     }
