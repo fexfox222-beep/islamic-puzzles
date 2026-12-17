@@ -11,7 +11,7 @@ android {
         minSdk = 24
         targetSdk = 35
         versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toInt() ?: 1
-        versionName = "3.0"
+        versionName = "3.1"
     }
     buildFeatures { compose = true }
     compileOptions {

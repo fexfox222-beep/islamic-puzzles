@@ -22,6 +22,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.painterResource
+import com.elshaarawy.puzzles.R
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import kotlin.random.Random
 
@@ -67,27 +69,16 @@ fun DrawScope.star(center: Offset, radius: Float, color: Color) {
     }
 }
 
-/** نونو الفانوس: شخصية اللعبة، بينط ويرمش. */
+/** العالِم الصغير: شخصية اللعبة. */
 @Composable
-fun Lantern(modifier: Modifier = Modifier) {
-    val move = rememberInfiniteTransition(label = "lantern")
-    val jump by move.animateFloat(0f, 1f, infiniteRepeatable(tween(900, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "j")
-    val blink by move.animateFloat(0f, 1f, infiniteRepeatable(tween(3000, easing = LinearEasing)), label = "b")
-    Canvas(modifier) {
-        val u = size.minDimension / 100f
-        val dx = size.width / 2 - 50 * u
-        val dy = -jump * 6 * u + 6 * u
-        fun at(x: Float, y: Float) = Offset(dx + x * u, dy + y * u)
-        drawCircle(Sun.copy(alpha = 0.25f + jump * 0.2f), 48 * u, at(50f, 52f))
-        drawCircle(Orange, 8 * u, at(50f, 10f), style = Stroke(4 * u))
-        drawArc(Purple, 180f, 180f, true, at(24f, 14f), Size(52 * u, 34 * u))
-        drawRoundRect(Sun, at(26f, 30f), Size(48 * u, 48 * u), androidx.compose.ui.geometry.CornerRadius(16 * u))
-        drawRoundRect(Purple, at(22f, 76f), Size(56 * u, 12 * u), androidx.compose.ui.geometry.CornerRadius(6 * u))
-        val eye = if (blink > 0.94f) 1.5f else 9f
-        for (x in listOf(37f, 57f)) drawOval(Ink, at(x, 46f - eye / 2), Size(7 * u, eye * u))
-        for (x in listOf(33f, 67f)) drawCircle(Pink.copy(alpha = 0.6f), 4 * u, at(x, 58f))
-        drawArc(Ink, 20f, 140f, false, at(41f, 52f), Size(18 * u, 14 * u), style = Stroke(3 * u))
-    }
+fun Scholar(modifier: Modifier = Modifier) {
+    val jump by rememberInfiniteTransition(label = "scholar").animateFloat(
+        0f, 1f, infiniteRepeatable(tween(900, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "j"
+    )
+    Image(
+        painterResource(R.drawable.scholar), contentDescription = "العالِم الصغير",
+        modifier = modifier.graphicsLayer { translationY = -jump * 8.dp.toPx() }
+    )
 }
 
 /** زرار كبير ملوّن ليه ضل، بينزل لما تدوس عليه. */

@@ -24,9 +24,9 @@ fun HomeScreen(open: (Screen) -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
-        Lantern(Modifier.size(170.dp))
-        Text("فانوس نونو", Modifier.graphicsScale(pulse), color = Purple, fontSize = 48.sp, fontWeight = FontWeight.Black)
-        Text("العب واتعلّم مع نونو", color = Ink, fontSize = 18.sp)
+        Scholar(Modifier.size(170.dp))
+        Text("العالِم الصغير", Modifier.graphicsScale(pulse), color = Purple, fontSize = 40.sp, fontWeight = FontWeight.Black)
+        Text("العب واتعلّم", color = Ink, fontSize = 18.sp)
         Spacer(Modifier.height(12.dp))
         GameButton("🏆  من سيربح المليون", Modifier.fillMaxWidth(), Purple) { open(Screen.Quiz) }
         GameButton("🖼️  خمّن الصورة", Modifier.fillMaxWidth(), Pink) { open(Screen.Riddles) }

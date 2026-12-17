@@ -29,8 +29,8 @@ fun QuizScreen(context: Context, quran: Quran, onBack: () -> Unit) {
     val ready = game?.takeIf { it.first == round }?.second
     if (ready == null) {
         Column(Modifier.fillMaxSize(), Arrangement.Center, Alignment.CenterHorizontally) {
-            Lantern(Modifier.size(150.dp))
-            Text("نونو بيجهّز الأسئلة...", color = Ink, fontSize = 20.sp, fontWeight = FontWeight.Black)
+            Scholar(Modifier.size(150.dp))
+            Text("العالِم الصغير بيجهّز الأسئلة...", color = Ink, fontSize = 20.sp, fontWeight = FontWeight.Black)
         }
         return
     }
@@ -58,7 +58,7 @@ fun QuizScreen(context: Context, quran: Quran, onBack: () -> Unit) {
             Text("المستوى $level من 5  " + "⭐".repeat(level), color = Ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
             LinearProgressIndicator(progress = { progress }, Modifier.fillMaxWidth().height(14.dp), color = Good, trackColor = Paper)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Lantern(Modifier.size(70.dp))
+                Scholar(Modifier.size(70.dp))
                 Text("رصيدك: ${"%,d".format((index + if (right) 1 else 0) * 10000)} ⭐",
                     color = Ink, fontSize = 20.sp, fontWeight = FontWeight.Black)
             }

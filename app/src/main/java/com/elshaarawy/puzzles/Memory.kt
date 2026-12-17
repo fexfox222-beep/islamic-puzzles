@@ -94,7 +94,7 @@ private fun MemoryBoard(level: Int, progress: Progress, onBack: () -> Unit, onNe
                                 .padding(4.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text(if (front) cards[i].text else "🏮", color = if (done) Color.White else Ink,
+                            Text(if (front) cards[i].text else "📖", color = if (done) Color.White else Ink,
                                 fontSize = if (front) 18.sp else 30.sp, fontWeight = FontWeight.Black,
                                 textAlign = TextAlign.Center)
                         }
