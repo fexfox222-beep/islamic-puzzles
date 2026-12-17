@@ -8,7 +8,7 @@ import androidx.compose.animation.*
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -21,7 +21,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            MaterialTheme(colorScheme = darkColorScheme(primary = Gold, background = Night, surface = Deep)) {
+            MaterialTheme(colorScheme = lightColorScheme(primary = Orange, onBackground = Ink, onSurface = Ink)) {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) { App() }
             }
         }
@@ -37,7 +37,7 @@ fun App() {
     BackHandler(enabled = screen != Screen.Home) { home() }
 
     Box(Modifier.fillMaxSize()) {
-        StarBackground()
+        SkyBackground()
         AnimatedContent(
             targetState = screen,
             transitionSpec = {
@@ -49,9 +49,9 @@ fun App() {
         ) { current ->
             when (current) {
                 Screen.Home -> HomeScreen { screen = it }
-                Screen.Quiz -> QuizScreen(quran, home)
-                Screen.Riddles -> RiddleScreen(home)
-                Screen.Crossword -> CrosswordScreen(home)
+                Screen.Quiz -> QuizScreen(context, quran, home)
+                Screen.Riddles -> RiddleScreen(context, home)
+                Screen.Crossword -> CrosswordScreen(context, home)
             }
         }
     }

@@ -1,5 +1,7 @@
 package com.elshaarawy.puzzles
 
+import android.content.Context
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
@@ -9,6 +11,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -19,22 +22,35 @@ class Word(val answer: String, val clue: String, val row: Int, val col: Int, val
     val cells = answer.indices.map { if (down) row + it to col else row to col + it }
 }
 
-private val words = listOf(
-    Word("بدر", "أول غزوة كبرى", 0, 4, true),
-    Word("زمزم", "ماء مبارك عند الكعبة", 1, 0, true),
-    Word("هارون", "أخو موسى عليه السلام", 2, 2, false),
-    Word("المدينة", "مدينة هاجر إليها النبي ﷺ", 2, 3, true),
-    Word("مريم", "أم عيسى عليه السلام", 4, 0, false),
-    Word("مكة", "مولد النبي ﷺ", 4, 5, true),
-    Word("خديجة", "أم المؤمنين الأولى", 6, 1, false),
-    Word("أحد", "جبل وغزوة", 7, 0, true),
-    Word("حمزة", "أسد الله", 8, 0, false),
-)
-
-private val solution = words.flatMap { w -> w.cells.zip(w.answer.toList()) }.toMap()
-
 @Composable
-fun CrosswordScreen(onBack: () -> Unit) {
+fun CrosswordScreen(context: Context, onBack: () -> Unit) {
+    val levels = remember {
+        context.assets.open("crosswords.txt").bufferedReader().readLines().filter { it.isNotBlank() }.map { line ->
+            line.split(';').map {
+                val p = it.split(',', limit = 5)
+                Word(p[0], p[4], p[1].toInt(), p[2].toInt(), p[3] == "1")
+            }
+        }
+    }
+    val progress = remember { Progress(context, "crossword") }
+    var level by remember { mutableStateOf<Int?>(null) }
+    val current = level
+    if (current == null) {
+        LevelMap("الكلمات المتقاطعة", levels.size, progress.done, onBack) { level = it }
+        return
+    }
+    BackHandler { level = null }
+    key(current) {
+        Board(levels[current], current, progress, { level = null }) {
+            level = if (current < levels.lastIndex) current + 1 else null
+        }
+    }
+}
+@Composable
+private fun Board(words: List<Word>, level: Int, progress: Progress, onBack: () -> Unit, onNext: () -> Unit) {
+    val solution = remember { words.flatMap { w -> w.cells.zip(w.answer.toList()) }.toMap() }
+    val rows = solution.keys.maxOf { it.first } + 1
+    val cols = solution.keys.maxOf { it.second } + 1
     var filled by remember { mutableStateOf(emptyMap<Pair<Int, Int>, Char>()) }
     var selected by remember { mutableIntStateOf(0) }
     var cursor by remember { mutableIntStateOf(0) }
@@ -47,10 +63,11 @@ fun CrosswordScreen(onBack: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(8.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            TopBar("الكلمات المتقاطعة", onBack)
-            Column(Modifier.fillMaxWidth()) {
-                for (r in 0 until 10) Row {
-                    for (c in 0 until 7) {
+            TopBar("مرحلة ${level + 1}", onBack)
+            LaunchedEffect(solved) { if (solved) progress.done = level + 1 }
+            Column(Modifier.fillMaxWidth(if (cols < 7) cols / 7f else 1f)) {
+                for (r in 0 until rows) Row {
+                    for (c in 0 until cols) {
                         val key = r to c
                         val cell = Modifier.weight(1f).aspectRatio(1f).padding(1.5.dp)
                         if (key !in solution) Spacer(cell) else {
@@ -58,14 +75,14 @@ fun CrosswordScreen(onBack: () -> Unit) {
                             val color by animateColorAsState(
                                 when {
                                     wordDone -> Good
-                                    word.cells.getOrNull(cursor) == key -> Gold
-                                    key in word.cells -> Deep
-                                    else -> Night
+                                    word.cells.getOrNull(cursor) == key -> Sun
+                                    key in word.cells -> Color(0xFFCDE9FF)
+                                    else -> Paper
                                 }, label = "cell"
                             )
                             Box(
                                 cell.clip(RoundedCornerShape(6.dp)).background(color)
-                                    .border(1.dp, Gold.copy(alpha = 0.6f), RoundedCornerShape(6.dp))
+                                    .border(1.dp, Blue, RoundedCornerShape(6.dp))
                                     .clickable {
                                         val here = words.indices.filter { key in words[it].cells }
                                         selected = here.firstOrNull { it != selected } ?: here.first()
@@ -73,7 +90,7 @@ fun CrosswordScreen(onBack: () -> Unit) {
                                     },
                                 contentAlignment = Alignment.Center
                             ) {
-                                Text(filled[key]?.toString() ?: "", color = Cream, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                                Text(filled[key]?.toString() ?: "", color = if (wordDone) Color.White else Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -81,23 +98,24 @@ fun CrosswordScreen(onBack: () -> Unit) {
             }
             Text(
                 if (solved) "مبروك، حليت كل الكلمات!" else (if (word.down) "رأسي: " else "أفقي: ") + word.clue,
-                color = Gold, fontSize = 18.sp, textAlign = TextAlign.Center
+                color = Ink, fontSize = 19.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center
             )
-            "ابتةجحخدذرزسشصضطظعغفقكلمنهويأ".toList().chunked(7).forEach { row ->
+            "ابتثجحخدذرزسشصضطظعغفقكلمنهوية ىءأإآئؤ".filter { it != ' ' }.toList().chunked(8).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     row.forEach { letter ->
                         Box(
-                            Modifier.weight(1f).height(42.dp).clip(RoundedCornerShape(8.dp)).background(Deep)
+                            Modifier.weight(1f).height(42.dp).clip(RoundedCornerShape(8.dp)).background(Paper)
                                 .clickable {
                                     filled = filled + (word.cells[cursor] to letter)
                                     if (cursor < word.cells.lastIndex) cursor++
                                 },
                             contentAlignment = Alignment.Center
-                        ) { Text(letter.toString(), color = Cream, fontSize = 20.sp) }
+                        ) { Text(letter.toString(), color = Ink, fontSize = 20.sp) }
                     }
                 }
             }
-            GameButton("امسح") { filled = filled - word.cells[cursor]; if (cursor > 0) cursor-- }
+            if (solved) GameButton("المرحلة التالية", color = Good, onClick = onNext)
+            else GameButton("امسح", color = Orange) { filled = filled - word.cells[cursor]; if (cursor > 0) cursor-- }
         }
         if (solved) Confetti()
     }

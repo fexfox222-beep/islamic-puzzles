@@ -1,5 +1,6 @@
 package com.elshaarawy.puzzles
 
+import android.content.Context
 import androidx.compose.animation.*
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -16,30 +17,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** أول اختيار هو الصح، وبيتلخبط وقت العرض. */
-class Question(val text: String, val options: List<String>, val ref: Pair<Int, Int>? = null)
-
-val questions = listOf(
-    Question("كم عدد سور القرآن الكريم؟", listOf("114", "110", "120", "104")),
-    Question("ما أطول سورة في القرآن؟", listOf("البقرة", "آل عمران", "النساء", "الأعراف")),
-    Question("ما أقصر سورة في القرآن؟", listOf("الكوثر", "الإخلاص", "العصر", "النصر"), 108 to 1),
-    Question("من النبي الذي التقمه الحوت؟", listOf("يونس", "يوسف", "أيوب", "إلياس"), 37 to 142),
-    Question("أين نزل الوحي أول مرة؟", listOf("غار حراء", "غار ثور", "المسجد الحرام", "جبل عرفات")),
-    Question("ما أول ما نزل من القرآن؟", listOf("أول سورة العلق", "أول سورة المدثر", "سورة الفاتحة", "أول سورة القلم"), 96 to 1),
-    Question("من أول من آمن من الرجال؟", listOf("أبو بكر الصديق", "عمر بن الخطاب", "عثمان بن عفان", "حمزة بن عبد المطلب")),
-    Question("من الملقب بالفاروق؟", listOf("عمر بن الخطاب", "أبو بكر الصديق", "علي بن أبي طالب", "خالد بن الوليد")),
-    Question("من أول مؤذن في الإسلام؟", listOf("بلال بن رباح", "عبد الله بن مسعود", "سلمان الفارسي", "أنس بن مالك")),
-    Question("في أي عام وُلد النبي ﷺ؟", listOf("عام الفيل", "عام الحزن", "عام الفتح", "عام الوفود")),
-    Question("في أي سنة هجرية كانت غزوة بدر؟", listOf("الثانية", "الأولى", "الثالثة", "الخامسة")),
-    Question("من النبي الذي أُمر بصنع الفلك؟", listOf("نوح", "هود", "صالح", "لوط"), 11 to 37),
-    Question("ما السورة التي لا تبدأ بالبسملة؟", listOf("التوبة", "الأنفال", "النمل", "محمد"), 9 to 1),
-    Question("في أي سورة وردت البسملة مرتين؟", listOf("النمل", "هود", "التوبة", "العلق"), 27 to 30),
-    Question("من الصحابي الذي ذُكر اسمه في القرآن؟", listOf("زيد بن حارثة", "أسامة بن زيد", "أبو بكر الصديق", "علي بن أبي طالب"), 33 to 37),
-)
+private val prizes = listOf("100", "200", "300", "500", "1,000", "2,000", "4,000", "8,000", "16,000",
+    "32,000", "64,000", "125,000", "250,000", "500,000", "1,000,000")
 
 @Composable
-fun QuizScreen(quran: Quran, onBack: () -> Unit) {
+fun QuizScreen(context: Context, quran: Quran, onBack: () -> Unit) {
+    val bank = remember { Bank(context, quran) }
     var round by remember { mutableIntStateOf(0) }
+    val questions = remember(round) { bank.newGame() }
     var index by remember(round) { mutableIntStateOf(0) }
     var chosen by remember(round, index) { mutableStateOf<String?>(null) }
     var fiftyUsed by remember(round) { mutableStateOf(false) }
@@ -57,38 +42,47 @@ fun QuizScreen(quran: Quran, onBack: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             TopBar("السؤال ${index + 1} من ${questions.size}", onBack)
-            LinearProgressIndicator(progress = { progress }, Modifier.fillMaxWidth().height(10.dp), color = Gold, trackColor = Deep)
-            AnimatedContent(index, transitionSpec = {
+            LinearProgressIndicator(progress = { progress }, Modifier.fillMaxWidth().height(14.dp), color = Good, trackColor = Paper)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Lantern(Modifier.size(70.dp))
+                Text("رصيدك: ${prizes.getOrElse(index + (if (right) 1 else 0) - 1) { "0" }} ⭐",
+                    color = Ink, fontSize = 20.sp, fontWeight = FontWeight.Black)
+            }
+            AnimatedContent(q, transitionSpec = {
                 (slideInHorizontally { -it } + fadeIn()) togetherWith (slideOutHorizontally { it } + fadeOut())
-            }, label = "q") { i ->
-                Text(questions[i].text, Modifier.fillMaxWidth().padding(vertical = 24.dp), color = Cream,
-                    fontSize = 24.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            }, label = "q") { shown ->
+                Card(Modifier.fillMaxWidth()) {
+                    Text(shown.text, color = Ink, fontSize = 22.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                    shown.verse?.let {
+                        Text(it, color = Ink, fontSize = 24.sp, lineHeight = 46.sp, textAlign = TextAlign.Center)
+                    }
+                }
             }
             options.forEach { option ->
                 val color = when {
                     chosen != null && option == q.options[0] && right -> Good
                     chosen == option -> Bad
-                    else -> Deep
+                    else -> listOf(Blue, Purple, Pink, Orange)[options.indexOf(option)]
                 }
                 GameButton(option, Modifier.fillMaxWidth(), color, enabled = option !in hidden) {
                     if (chosen == null) chosen = option
                 }
             }
             if (chosen == null) {
-                GameButton("حذف إجابتين", enabled = !fiftyUsed) {
+                GameButton("✂️ احذف إجابتين", color = Sun, enabled = !fiftyUsed) {
                     fiftyUsed = true
                     hidden = q.options.drop(1).shuffled().take(2).toSet()
                 }
             } else {
-                Text(if (!right) "إجابة خاطئة" else if (last) "مبروك، أكملت المليون!" else "إجابة صحيحة",
-                    color = Gold, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                Text(if (!right) "حاول تاني يا بطل! 💪" else if (last) "مبروك، أكملت المليون!" else "أحسنت يا بطل! 🎉",
+                    color = Ink, fontSize = 22.sp, fontWeight = FontWeight.Black)
                 val ref = q.ref
                 if (right && ref != null) {
-                    Text(quran.ayah(ref.first, ref.second), color = Cream, fontSize = 22.sp,
+                    Text(quran.ayah(ref.first, ref.second), color = Ink, fontSize = 22.sp,
                         lineHeight = 42.sp, textAlign = TextAlign.Center)
-                    Text("سورة رقم ${ref.first} - آية ${ref.second}", color = Gold, fontSize = 14.sp)
+                    Text("سورة رقم ${ref.first} - آية ${ref.second}", color = Ink, fontSize = 14.sp)
                 }
-                GameButton(if (right && !last) "السؤال التالي" else "العب من جديد") {
+                GameButton(if (right && !last) "السؤال التالي" else "العب من جديد", color = Good) {
                     if (right && !last) index++ else round++
                 }
             }

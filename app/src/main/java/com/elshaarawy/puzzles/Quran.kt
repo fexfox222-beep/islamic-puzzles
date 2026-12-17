@@ -15,6 +15,8 @@ class Quran(context: Context) {
         }
     }
 
+    fun all(): Map<Pair<Int, Int>, String> = ayat
+
     /** في ملف تنزيل البسملة ملتصقة بأول آية، فنعرضها في سطر لوحدها. */
     fun ayah(sura: Int, aya: Int): String {
         val text = ayat[sura to aya] ?: return ""

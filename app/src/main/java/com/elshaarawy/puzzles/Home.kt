@@ -24,15 +24,15 @@ fun HomeScreen(open: (Screen) -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
-        Spacer(Modifier.height(32.dp))
-        Text("رحلة النور", Modifier.graphicsScale(pulse), color = Gold, fontSize = 46.sp, fontWeight = FontWeight.Black)
-        Text("ألغاز وأسئلة إسلامية", color = Cream, fontSize = 18.sp)
+        Lantern(Modifier.size(170.dp))
+        Text("رحلة النور", Modifier.graphicsScale(pulse), color = Purple, fontSize = 48.sp, fontWeight = FontWeight.Black)
+        Text("العب واتعلّم مع نونو", color = Ink, fontSize = 18.sp)
         Spacer(Modifier.height(12.dp))
-        GameButton("🏆  من سيربح المليون", Modifier.fillMaxWidth()) { open(Screen.Quiz) }
-        GameButton("🖼️  ألغاز الصور", Modifier.fillMaxWidth()) { open(Screen.Riddles) }
-        GameButton("🧩  الكلمات المتقاطعة", Modifier.fillMaxWidth()) { open(Screen.Crossword) }
+        GameButton("🏆  من سيربح المليون", Modifier.fillMaxWidth(), Purple) { open(Screen.Quiz) }
+        GameButton("🖼️  خمّن الصورة", Modifier.fillMaxWidth(), Pink) { open(Screen.Riddles) }
+        GameButton("🧩  الكلمات المتقاطعة", Modifier.fillMaxWidth(), Orange) { open(Screen.Crossword) }
         Spacer(Modifier.height(24.dp))
-        Text("تطوير: أحمد الشعراوي", color = Cream, fontSize = 15.sp)
-        GameButton("نص القرآن: مشروع تنزيل tanzil.net") { uri.openUri("https://tanzil.net") }
+        Text("تطوير: أحمد الشعراوي", color = Ink, fontSize = 15.sp)
+        GameButton("نص القرآن: مشروع تنزيل tanzil.net", color = Paper) { uri.openUri("https://tanzil.net") }
     }
 }
