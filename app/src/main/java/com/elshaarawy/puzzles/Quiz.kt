@@ -68,7 +68,7 @@ fun QuizScreen(context: Context, quran: Quran, onBack: () -> Unit) {
                 Card(Modifier.fillMaxWidth()) {
                     Text(shown.text, color = Ink, fontSize = 22.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                     shown.verse?.let {
-                        Text(it, color = Ink, fontSize = 24.sp, lineHeight = 46.sp, textAlign = TextAlign.Center)
+                        Text(it, color = Ink, fontSize = 24.sp, fontFamily = LocalQuranFont.current, lineHeight = 46.sp, textAlign = TextAlign.Center)
                     }
                 }
             }
@@ -100,8 +100,8 @@ fun QuizScreen(context: Context, quran: Quran, onBack: () -> Unit) {
                     color = Ink, fontSize = 22.sp, fontWeight = FontWeight.Black)
                 val ref = q.ref
                 if (right && ref != null) {
-                    Text(quran.ayah(ref.first, ref.second), color = Ink, fontSize = 22.sp,
-                        lineHeight = 42.sp, textAlign = TextAlign.Center)
+                    Text(quran.ayah(ref.first, ref.second), color = Ink, fontSize = 22.sp, fontFamily = LocalQuranFont.current,
+                        lineHeight = 52.sp, textAlign = TextAlign.Center)
                     Text("سورة رقم ${ref.first} - آية ${ref.second}", color = Ink, fontSize = 14.sp)
                 }
                 GameButton(if (right && !last) "السؤال التالي" else "العب من جديد", color = Good) {

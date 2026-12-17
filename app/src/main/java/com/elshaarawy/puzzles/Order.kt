@@ -51,7 +51,8 @@ fun OrderScreen(context: Context, quran: Quran, onBack: () -> Unit) {
                 Text(
                     if (picked.isEmpty()) "دوس على الكلمات بالترتيب" else picked.joinToString(" ") { mixed[it] },
                     color = if (solved) Good else if (wrong) Bad else Ink,
-                    fontSize = 26.sp, lineHeight = 50.sp, textAlign = TextAlign.Center, fontWeight = FontWeight.Bold
+                    fontSize = 26.sp, lineHeight = 60.sp, textAlign = TextAlign.Center,
+                    fontFamily = if (picked.isEmpty()) null else LocalQuranFont.current
                 )
             }
             mixed.indices.chunked(2).forEach { row ->

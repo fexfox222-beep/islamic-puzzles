@@ -14,6 +14,12 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.14.3' }
+      - name: Quran font (Amiri Quran, OFL)
+        run: |
+          mkdir -p app/src/main/assets/fonts
+          base=https://raw.githubusercontent.com/google/fonts/main/ofl/amiriquran
+          curl -sSfL --retry 3 -o app/src/main/assets/fonts/quran.ttf $base/AmiriQuran-Regular.ttf
+          curl -sSfL --retry 3 -o app/src/main/assets/fonts/OFL.txt $base/OFL.txt
       - run: gradle assembleDebug --no-daemon
       - name: Publish release
         env:

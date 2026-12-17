@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -26,6 +27,11 @@ import androidx.compose.ui.res.painterResource
 import com.elshaarawy.puzzles.R
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import kotlin.random.Random
+
+val LocalQuranFont = staticCompositionLocalOf<FontFamily> { FontFamily.Default }
+
+/** أي نص فيه تشكيل جاي من المصحف، فيتعرض بالخط المصحفي. */
+fun String.isQuranic() = any { it in '\u064B'..'\u0652' || it == '\u0671' }
 
 val Ink = Color(0xFF23395B)
 val Orange = Color(0xFFFF8A3D)
@@ -108,7 +114,8 @@ fun GameButton(
         contentAlignment = Alignment.Center
     ) {
         Text(text, color = if (color == Sun || color == Paper) Ink else Color.White, fontSize = 19.sp,
-            fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
+            fontWeight = if (text.isQuranic()) FontWeight.Normal else FontWeight.Black, textAlign = TextAlign.Center,
+            fontFamily = if (text.isQuranic()) LocalQuranFont.current else null)
     }
 }
 
