@@ -55,7 +55,7 @@ private fun Board(words: List<Word>, level: Int, progress: Progress, onBack: () 
     var selected by remember { mutableIntStateOf(0) }
     var cursor by remember { mutableIntStateOf(0) }
     val word = words[selected]
-    val solved = solution.all { filled[it.key] == it.value }
+    val solved = solution.all { same(filled[it.key], it.value) }
 
     Box(Modifier.fillMaxSize()) {
         Column(
@@ -71,7 +71,7 @@ private fun Board(words: List<Word>, level: Int, progress: Progress, onBack: () 
                         val key = r to c
                         val cell = Modifier.weight(1f).aspectRatio(1f).padding(1.5.dp)
                         if (key !in solution) Spacer(cell) else {
-                            val wordDone = words.any { w -> key in w.cells && w.cells.all { filled[it] == solution[it] } }
+                            val wordDone = words.any { w -> key in w.cells && w.cells.all { same(filled[it], solution[it]) } }
                             val color by animateColorAsState(
                                 when {
                                     wordDone -> Good
@@ -120,3 +120,14 @@ private fun Board(words: List<Word>, level: Int, progress: Progress, onBack: () 
         if (solved) Confetti()
     }
 }
+
+
+/** الهمزات وأشكال الألف والياء/الألف المقصورة بتتعامل كحرف واحد، عشان الطفل ما يتعطلش على الهمزة. */
+private fun norm(c: Char?): Char? = when (c) {
+    'أ', 'إ', 'آ' -> 'ا'
+    'ى' -> 'ي'
+    'ؤ', 'ئ' -> 'ء'
+    else -> c
+}
+
+private fun same(a: Char?, b: Char?): Boolean = a != null && norm(a) == norm(b)
